@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 570ac8dd472c3d68c3633e1032d506dd1c683264db1222e7ea428faf9cbd16b8 # shrinks to ops = [Write { b_side: false, file: 2 }, Sync, Delete { b_side: false, file: 2 }]
+cc 160989ed1aaf57d4bccba023bf5fd7413a2b72740c9ab0f1a56665d559c0adbb # shrinks to ops = [Write { b_side: false, file: 0 }, Write { b_side: false, file: 2 }, Sync, Delete { b_side: false, file: 0 }]
+cc 7a70eaff5695f11a2545aac31b79584405a3f2aaf47b76a6084ecc78184b5b3d # shrinks to ops = [Write { b_side: false, file: 2 }, Write { b_side: true, file: 2 }]

@@ -1,0 +1,19 @@
+[package]
+name = "hs-volumes"
+description = "Marcadores de raíz y disponibilidad de extremos de HomeSync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+hs-core.workspace = true
+hs-fs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

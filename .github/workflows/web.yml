@@ -1,0 +1,34 @@
+name: web
+
+# Publica la web (carpeta site/) en GitHub Pages. Requiere el repositorio
+# público y, en Settings › Pages, «Source: GitHub Actions».
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

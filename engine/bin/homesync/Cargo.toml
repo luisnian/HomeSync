@@ -1,0 +1,28 @@
+[package]
+name = "homesync"
+description = "CLI de diagnóstico y pruebas de HomeSync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "homesync"
+path = "src/main.rs"
+
+[dependencies]
+hs-core.workspace = true
+hs-exec.workspace = true
+hs-store.workspace = true
+hs-reconcile.workspace = true
+hs-watch.workspace = true
+hs-service.workspace = true
+hs-ipc.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

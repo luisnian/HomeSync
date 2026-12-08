@@ -1,0 +1,45 @@
+name: motor
+
+# Linux en cada cambio. macOS (cuenta 10 veces en los minutos de Actions)
+# solo a mano: Actions → motor → Run workflow. Luis compila y prueba en su Mac.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "Probar también en macOS"
+        type: boolean
+        default: true
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.macos && '["ubuntu-latest","macos-latest"]' || '["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Pruebas
+        run: cargo test --all-targets
+      - name: Propiedades (más casos)
+        run: cargo test -p hs-exec --test props --release
+        env:
+          HOMESYNC_PROPTEST_CASES: "1000"
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+  licencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: engine/Cargo.toml
+          command: check licenses bans sources

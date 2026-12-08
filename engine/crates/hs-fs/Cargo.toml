@@ -1,0 +1,20 @@
+[package]
+name = "hs-fs"
+description = "E/S segura de HomeSync: copia atómica, versiones, hash"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+hs-core.workspace = true
+hs-scan.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

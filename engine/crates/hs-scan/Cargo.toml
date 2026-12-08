@@ -1,0 +1,15 @@
+[package]
+name = "hs-scan"
+description = "Escaneo de árboles de archivos para HomeSync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+hs-core.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,34 @@
+name: paquete-macos
+
+# Genera los programas listos para usar en un Mac con Apple Silicon.
+# Solo a mano (Actions → paquete-macos → Run workflow).
+on:
+  workflow_dispatch:
+
+jobs:
+  paquete:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compilar
+        working-directory: engine
+        run: cargo build --release --bin homesync --bin homesyncd
+      - name: Empaquetar
+        run: |
+          set -euo pipefail
+          dir=homesync-macos-arm64
+          mkdir -p "$dir"
+          cp engine/target/release/homesync engine/target/release/homesyncd "$dir/"
+          cp scripts/prueba-real.sh "$dir/"
+          cp docs/operations/prueba-real.md "$dir/LEEME.md"
+          # Firma local (sin cuenta de Apple Developer).
+          codesign --force --sign - "$dir/homesync" "$dir/homesyncd"
+          file "$dir/homesync" "$dir/homesyncd"
+          "$dir/homesync" --version
+          tar -czf "$dir.tar.gz" "$dir"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homesync-macos-arm64
+          path: homesync-macos-arm64.tar.gz
+          retention-days: 30

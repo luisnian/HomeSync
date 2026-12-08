@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Agente de sesión de HomeSync. Lo registra la app con SMAppService desde
+  Contents/Library/LaunchAgents; macOS lo arranca al iniciar sesión y lo
+  relanza si sale (también tras system.shutdown, que es como se actualiza).
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>es.luisnietofoto.homesync.agent</string>
+    <key>BundleProgram</key>
+    <string>Contents/MacOS/homesyncd</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    <key>ProcessType</key>
+    <string>Standard</string>
+</dict>
+</plist>

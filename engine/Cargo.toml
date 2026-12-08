@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/hs-core", "crates/hs-reconcile", "crates/hs-scan", "crates/hs-fs", "crates/hs-volumes", "crates/hs-store", "crates/hs-exec", "crates/hs-watch", "crates/hs-service", "crates/hs-ipc", "bin/homesync", "bin/homesyncd"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+license = "LicenseRef-Private"
+
+[workspace.dependencies]
+hs-core = { path = "crates/hs-core" }
+hs-reconcile = { path = "crates/hs-reconcile" }
+hs-scan = { path = "crates/hs-scan" }
+hs-fs = { path = "crates/hs-fs" }
+hs-volumes = { path = "crates/hs-volumes" }
+hs-store = { path = "crates/hs-store" }
+hs-exec = { path = "crates/hs-exec" }
+hs-watch = { path = "crates/hs-watch" }
+hs-service = { path = "crates/hs-service" }
+hs-ipc = { path = "crates/hs-ipc" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+unicode-normalization = "0.1"
+blake3 = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+tempfile = "3"
+proptest = "1"
+libc = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

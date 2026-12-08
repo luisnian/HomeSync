@@ -1,0 +1,16 @@
+[package]
+name = "hs-service"
+description = "Servicio residente de HomeSync: mantiene todas las tareas sincronizadas"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+hs-core.workspace = true
+hs-exec.workspace = true
+hs-store.workspace = true
+hs-watch.workspace = true
+serde.workspace = true
+chrono.workspace = true

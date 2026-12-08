@@ -1,0 +1,8 @@
+/engine/target/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+/dist/
+/app/.build/
+/app/.swiftpm/

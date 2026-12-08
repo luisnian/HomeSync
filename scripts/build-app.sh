@@ -8,6 +8,8 @@
 # Firma: con un certificado «Apple Development» si existe en el llavero (estable
 # entre compilaciones: macOS conserva permisos y la aprobación del servicio);
 # si no, ad hoc, con un aviso. SIGN_IDENTITY=… elige otro; SKIP_CHECKS=1 omite las pruebas.
+# UNIVERSAL=1 la genera para Apple Silicon e Intel (la usa build-dmg.sh); la
+# parte de Swift necesita Xcode para eso: sin él, la app queda solo para este Mac.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -23,16 +25,44 @@ for arg in "$@"; do
     esac
 done
 
-echo "1/6 Compilando el motor (Rust)…"
-(cd engine && cargo build --release -p homesyncd -p homesync)
+if [ "${UNIVERSAL:-0}" = "1" ]; then
+    echo "1/6 Compilando el motor (Rust) para Apple Silicon e Intel…"
+    for t in aarch64-apple-darwin x86_64-apple-darwin; do
+        if ! rustup target list --installed 2>/dev/null | grep -qx "$t"; then
+            echo "Falta el destino de Rust ${t}. Añádelo con: rustup target add ${t}" >&2
+            exit 1
+        fi
+        (cd engine && MACOSX_DEPLOYMENT_TARGET=14.0 cargo build --release --target "$t" -p homesyncd -p homesync)
+    done
+    ENGINE_BIN="$ROOT/engine/target/universal"
+    mkdir -p "$ENGINE_BIN"
+    for b in homesyncd homesync; do
+        lipo -create -output "$ENGINE_BIN/$b" \
+            "engine/target/aarch64-apple-darwin/release/$b" "engine/target/x86_64-apple-darwin/release/$b"
+    done
+else
+    echo "1/6 Compilando el motor (Rust)…"
+    (cd engine && cargo build --release -p homesyncd -p homesync)
+    ENGINE_BIN="$ROOT/engine/target/release"
+fi
 
 echo "2/6 Compilando la app (SwiftUI)…"
-(cd app && swift build -c release)
-APP_BIN="$(cd app && swift build -c release --show-bin-path)/HomeSync"
+APP_BIN=""
+if [ "${UNIVERSAL:-0}" = "1" ]; then
+    if (cd app && swift build -c release --arch arm64 --arch x86_64); then
+        APP_BIN="$(cd app && swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/HomeSync"
+    else
+        echo "    AVISO: no se pudo compilar la app para Intel (hace falta Xcode); queda solo para este Mac."
+    fi
+fi
+if [ -z "$APP_BIN" ]; then
+    (cd app && swift build -c release)
+    APP_BIN="$(cd app && swift build -c release --show-bin-path)/HomeSync"
+fi
 
 if [ "${SKIP_CHECKS:-0}" != "1" ]; then
     echo "3/6 Probando la app contra el servicio real (carpetas temporales en /tmp)…"
-    (cd app && swift run -c release HomeSyncKitCheck "$ROOT/engine/target/release/homesyncd")
+    (cd app && swift run -c release HomeSyncKitCheck "$ENGINE_BIN/homesyncd")
 else
     echo "3/6 Pruebas omitidas (SKIP_CHECKS=1)"
 fi
@@ -45,9 +75,9 @@ cp app/Info.plist "$OUT/Contents/Info.plist"
 cp app/Resources/AppIcon.icns "$OUT/Contents/Resources/AppIcon.icns"
 cp "app/Resources/$AGENT_PLIST" "$OUT/Contents/Library/LaunchAgents/$AGENT_PLIST"
 cp "$APP_BIN" "$OUT/Contents/MacOS/HomeSync"
-cp engine/target/release/homesyncd "$OUT/Contents/MacOS/homesyncd"
+cp "$ENGINE_BIN/homesyncd" "$OUT/Contents/MacOS/homesyncd"
 # El disco del Mac no distingue mayúsculas: «homesync» pisaría a «HomeSync».
-cp engine/target/release/homesync "$OUT/Contents/MacOS/homesync-cli"
+cp "$ENGINE_BIN/homesync" "$OUT/Contents/MacOS/homesync-cli"
 plutil -lint "$OUT/Contents/Info.plist" "$OUT/Contents/Library/LaunchAgents/$AGENT_PLIST" >/dev/null
 
 echo "5/6 Firmando…"

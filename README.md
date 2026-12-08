@@ -51,8 +51,13 @@ nothing gets lost.
 
 ## Installation
 
-There is no Apple-notarized download yet: the app is built from source. On
-your Mac:
+**Download:** get `HomeSync-<version>-universal.dmg` from the
+[latest release](https://github.com/luisnian/HomeSync/releases/latest), open
+it and drag HomeSync to Applications. The app is not notarized by Apple, so
+the first time macOS blocks it: go to System Settings › Privacy & Security and
+click **Open Anyway**.
+
+**From source:** on your Mac,
 
 ```bash
 git clone https://github.com/luisnian/HomeSync.git
@@ -67,6 +72,8 @@ certificate if you have one, ad hoc otherwise) and installs it in
 
 Once open, turn on **Ajustes › Segundo plano** (Settings › Background) so it
 syncs with the app closed (macOS asks you to approve it in Login Items).
+
+To build the DMG yourself: `./scripts/build-dmg.sh`.
 
 ### A server Mac without the app
 

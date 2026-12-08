@@ -49,8 +49,13 @@ que va a hacer, y está pensado para que nada se pierda.
 
 ## Instalación
 
-Todavía no hay una versión descargable firmada por Apple: la app se compila
-desde el código. En el Mac:
+**Descarga:** baja `HomeSync-<versión>-universal.dmg` de la
+[última versión](https://github.com/luisnian/HomeSync/releases/latest), ábrelo
+y arrastra HomeSync a Aplicaciones. La app no está notarizada por Apple, así
+que la primera vez macOS la bloquea: ve a Ajustes del Sistema › Privacidad y
+seguridad y pulsa **Abrir igualmente**.
+
+**Desde el código:** en el Mac,
 
 ```bash
 git clone https://github.com/luisnian/HomeSync.git
@@ -65,6 +70,8 @@ tienes; si no, ad hoc) y la instala en `/Applications`. Detalles en
 
 Al abrirla, activa **Ajustes › Segundo plano** para que sincronice con la app
 cerrada (macOS pedirá aprobarlo en Ítems de inicio).
+
+Para generar el DMG tú mismo: `./scripts/build-dmg.sh`.
 
 ### Un Mac servidor sin app
 

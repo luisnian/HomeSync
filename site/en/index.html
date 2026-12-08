@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeSync – Your private cloud at home, for Mac</title>
+<meta name="description" content="HomeSync syncs folders between your Macs, drives and NAS without any cloud. A dry run before touching anything, versions, lossless conflicts and protected Time Machine backups.">
+<meta property="og:title" content="HomeSync – Your private cloud at home, for Mac">
+<meta property="og:description" content="Sync folders between your Macs, drives and NAS without any cloud.">
+<meta property="og:image" content="../img/inicio.jpg">
+<link rel="icon" href="../img/icono.png">
+<link rel="alternate" hreflang="es" href="../">
+<link rel="alternate" hreflang="en" href="./">
+<style>
+  :root {
+    --bg: #0b0f19;
+    --bg2: #121827;
+    --text: #eef1f7;
+    --muted: #9aa3b5;
+    --faint: #6b7385;
+    --line: rgba(255, 255, 255, 0.09);
+    --accent: #5c9eff;
+    --ok: #4cd08a;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 50% -120px, rgba(92, 158, 255, 0.16), transparent 70%),
+      radial-gradient(900px 500px at 85% 40%, rgba(120, 90, 255, 0.07), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Cabecera */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; font-size: 14px; color: var(--muted); }
+  .top a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .top a:hover { color: var(--text); }
+  .top img { width: 22px; height: 22px; }
+  .lang { display: flex; gap: 4px; margin-left: auto; margin-right: 18px; }
+  .lang a { padding: 3px 8px; border-radius: 999px; font-size: 13px; }
+  .lang a[aria-current] { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* Portada */
+  .hero { text-align: center; padding: 64px 0 28px; }
+  .updated { font-size: 13px; color: var(--faint); letter-spacing: 0.02em; margin: 0 0 18px; }
+  h1 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    font-size: clamp(40px, 7vw, 72px); line-height: 1.04; font-weight: 700; letter-spacing: -0.03em;
+    margin: 0 auto 18px; max-width: 15ch;
+  }
+  .tagline { font-size: clamp(18px, 2.2vw, 22px); color: var(--muted); max-width: 40ch; margin: 0 auto 34px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px; padding: 12px 22px; border-radius: 999px;
+    font-size: 16px; font-weight: 600; text-decoration: none; transition: transform .15s ease, background .15s ease;
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.primary { background: var(--text); color: #0b0f19; }
+  .btn.primary:hover { background: #fff; transform: translateY(-1px); }
+  .btn.ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--line); color: var(--text); backdrop-filter: blur(10px); }
+  .btn.ghost:hover { background: rgba(255,255,255,0.1); transform: translateY(-1px); }
+
+  figure { margin: 0; }
+  .shot {
+    display: block; width: 100%; height: auto; border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 40px 120px -20px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,0,0,0.4);
+  }
+  .hero-shot { margin: 56px auto 0; max-width: 1080px; }
+  figcaption { font-size: 13px; color: var(--faint); text-align: center; margin-top: 16px; }
+
+  /* Galería */
+  .gallery {
+    display: grid; grid-template-columns: 1.25fr 1.25fr 0.62fr; gap: 18px; align-items: start;
+    margin: 72px auto 0;
+  }
+  .gallery figure { min-width: 0; }
+  .gallery figcaption { text-align: left; }
+
+  /* Propósito */
+  section { padding: 120px 0 0; }
+  .label { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+  h2 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+    font-size: clamp(30px, 4.2vw, 46px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 700;
+    margin: 0 0 26px; max-width: 20ch;
+  }
+  .purpose p { color: var(--muted); font-size: 19px; max-width: 62ch; margin: 0 0 18px; }
+  .purpose p strong { color: var(--text); font-weight: 600; }
+
+  /* Funciones */
+  .features { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 40px; }
+  .features li { display: flex; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .features svg { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--accent); }
+  .features b { display: block; font-weight: 600; }
+  .features span { color: var(--muted); font-size: 15px; }
+
+  /* Cómo funciona */
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 36px; }
+  .step {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  }
+  .step::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(92,158,255,0.16); color: var(--accent); font-weight: 700; font-size: 14px; margin-bottom: 14px; }
+  .step b { display: block; margin-bottom: 6px; }
+  .step span { color: var(--muted); font-size: 15px; }
+  code { font: 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 6px; }
+
+  /* Identidad */
+  .identity { text-align: center; padding: 140px 0 40px; }
+  .identity img { width: 128px; height: 128px; filter: drop-shadow(0 18px 40px rgba(0,0,0,0.6)); }
+  .identity h3 { font-size: 34px; letter-spacing: -0.02em; margin: 18px 0 6px; }
+  .identity p { color: var(--muted); margin: 0 0 28px; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 80px; padding: 28px 0 48px; color: var(--faint); font-size: 13px; text-align: center; }
+  footer p { margin: 4px 0; }
+
+  @media (max-width: 760px) {
+    .hero { padding-top: 36px; }
+    .gallery { grid-template-columns: 1fr; }
+    .gallery .tall { max-width: 360px; margin: 0 auto; }
+    section { padding-top: 88px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+  }
+</style>
+<noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a href="https://github.com/luisnian/HomeSync"><img src="../img/icono.png" alt="">HomeSync</a>
+      <nav class="lang"><a href="../">ES</a><a href="./" aria-current="page">EN</a></nav>
+      <a href="https://github.com/luisnian/HomeSync">GitHub
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </header>
+
+    <main>
+      <div class="hero">
+        <p class="updated">Last update: 12/8/26</p>
+        <h1>Your private cloud, at&nbsp;home</h1>
+        <p class="tagline">HomeSync syncs folders between your Macs, your drives and your NAS without going through any cloud. And before it touches anything, it shows you what it is going to do.</p>
+        <div class="buttons">
+          <a class="btn primary" href="https://github.com/luisnian/HomeSync#installation">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.33 1.9-3.45 1.99-3.5-1.09-1.59-2.78-1.81-3.38-1.83-1.44-.15-2.81.85-3.54.85-.73 0-1.86-.83-3.06-.81-1.57.02-3.02.92-3.83 2.33-1.63 2.83-.42 7.02 1.17 9.31.78 1.12 1.7 2.38 2.91 2.34 1.17-.05 1.61-.76 3.02-.76 1.41 0 1.81.76 3.05.73 1.26-.02 2.06-1.14 2.82-2.27.89-1.3 1.26-2.56 1.28-2.62-.03-.01-2.45-.94-2.47-3.72zM14.06 5.77c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.71 1.39-.6.69-1.12 1.79-.98 2.85 1.03.08 2.09-.53 2.73-1.3z"/></svg>
+            Install on your Mac
+          </a>
+          <a class="btn ghost" href="https://github.com/luisnian/HomeSync">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+        <figure class="hero-shot reveal">
+          <img class="shot" src="../img/inicio.jpg" width="2200" height="1255" alt="HomeSync main window with five syncs on a Mac mini: four up to date and one waiting for calm">
+          <figcaption>HomeSync on a MacBook, managing the backups of a Mac mini.</figcaption>
+        </figure>
+      </div>
+
+      <div class="gallery reveal">
+        <figure>
+          <img class="shot" src="../img/tarea.jpg" width="1600" height="921" alt="Sync detail: source, destination, files and status" loading="lazy">
+          <figcaption>Every sync, at a glance.</figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="../img/asistente.jpg" width="1600" height="912" alt="Seven-step assistant to create a sync" loading="lazy">
+          <figcaption>A seven-step assistant that ends in a dry run.</figcaption>
+        </figure>
+        <figure class="tall">
+          <img class="shot" src="../img/menu.jpg" width="640" height="762" alt="HomeSync menu bar extra showing the status of each sync" loading="lazy">
+          <figcaption>Always at hand in the menu bar.</figcaption>
+        </figure>
+      </div>
+
+      <section class="purpose reveal">
+        <p class="label">Purpose</p>
+        <h2>Your files, on your drives, synced without surprises</h2>
+        <p>HomeSync was born to replace a mix of sync tools with something of its own, designed for a photographer with a MacBook, a Mac mini acting as a NAS and several backup drives. The rule is simple: <strong>nothing leaves home and nothing gets lost</strong>.</p>
+        <p>That is why every sync starts paused with a dry run, anything deleted or replaced is kept as a version, a conflict keeps both copies, a mass deletion is held until you confirm it, and Time Machine backups are only read, never written.</p>
+      </section>
+
+      <section class="reveal">
+        <p class="label">Features</p>
+        <h2>Everything you need to sync with peace of mind</h2>
+        <ul class="features">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><div><b>Two-way or one-way</b><span>Mirrored folders between two Macs, or copies that never touch the source.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg><div><b>Dry run before enabling</b><span>See what will be copied, what is already equal and what will be deleted.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><div><b>Versions</b><span>Deleted or replaced files are kept for as many days as you choose, and restored in one click.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg><div><b>Lossless conflicts</b><span>If a file changes on both sides, both versions are kept and you choose later.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Mass-deletion guard</b><span>If many files disappear at once, the deletion is held and you are notified.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Protected volumes</b><span>Time Machine and other backups can only be a source: HomeSync never writes to them.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><div><b>Consistent copy</b><span>For backups: waits until the source is calm and repeats if it changes while copying.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="9" rx="1.5"/><path d="M5 17h7"/><rect x="17" y="6" width="5" height="12" rx="1"/></svg><div><b>Several Macs</b><span>Set up the service on another Mac (e.g. a Mac mini) from the app, over SSH.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><div><b>Background service</b><span>Syncs with the app closed and at login.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><div><b>Quiet notifications</b><span>Only when something needs your attention: conflicts, held deletions, errors.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M8 7h.01M8 17h.01"/></svg><div><b>External drives and NAS</b><span>SMB shares and drives that come and go: it waits and retries when they return.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><div><b>Crash-safe</b><span>An operation journal completes or undoes anything left half done.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><div><b>Exclusions</b><span>.DS_Store, temporary and Lightroom helper files are skipped by default; add your own.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6"/></svg><div><b>Respects files in use</b><span>Leaves open files and undownloaded iCloud files alone, and never copies what will not fit.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg><div><b>Safe names</b><span>Normalized accents and a warning for names that differ only in case.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><div><b>No cloud</b><span>No accounts or external servers: your data never leaves your network.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg><div><b>Rust and SwiftUI</b><span>A thoroughly tested Rust engine and a native macOS app.</span></div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg><div><b>CLI and local API</b><span>Everything can also be done from the terminal or over JSON-RPC.</span></div></li>
+        </ul>
+      </section>
+
+      <section class="reveal" id="como">
+        <p class="label">How it works</p>
+        <h2>From folder to “Up to date” in four steps</h2>
+        <div class="steps">
+          <div class="step"><b>Choose source and destination</b><span>On this Mac or another one, with a browser that marks what is protected.</span></div>
+          <div class="step"><b>Pick the direction</b><span>Two-way, or a copy that never changes the source.</span></div>
+          <div class="step"><b>Review the dry run</b><span>The task starts paused: nothing is copied until you approve it.</span></div>
+          <div class="step"><b>Enable it</b><span>From then on it watches for changes and only notifies you when needed.</span></div>
+        </div>
+      </section>
+
+      <div class="identity reveal">
+        <img src="../img/icono.png" width="128" height="128" alt="HomeSync icon">
+        <h3>HomeSync</h3>
+        <p>For macOS 14 or later. The service also runs without the app on macOS 12.</p>
+        <div class="buttons">
+          <a class="btn primary" href="https://github.com/luisnian/HomeSync#installation">Install on your Mac</a>
+          <a class="btn ghost" href="https://github.com/luisnian/HomeSync">View on GitHub</a>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>HomeSync is a personal project by Luis Nieto, open source under the MIT license.</p>
+      <p>Not affiliated with or endorsed by Apple. Mac, macOS and Time Machine are trademarks of Apple Inc.</p>
+    </footer>
+  </div>
+
+<script>
+  // Gentle reveal on scroll (respects “reduce motion”).
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }, { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
+  } else {
+    els.forEach((el) => el.classList.add('in'));
+  }
+</script>
+</body>
+</html>

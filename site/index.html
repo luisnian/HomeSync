@@ -8,6 +8,8 @@
 <meta property="og:title" content="HomeSync – Tu nube privada en casa, para Mac">
 <meta property="og:description" content="Sincroniza carpetas entre tus Mac, discos y NAS sin pasar por ninguna nube.">
 <meta property="og:image" content="img/inicio.jpg">
+<link rel="alternate" hreflang="en" href="en/">
+<link rel="alternate" hreflang="es" href="./">
 <link rel="icon" href="img/icono.png">
 <style>
   :root {
@@ -41,6 +43,9 @@
   .top a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
   .top a:hover { color: var(--text); }
   .top img { width: 22px; height: 22px; }
+  .lang { display: flex; gap: 4px; margin-left: auto; margin-right: 18px; }
+  .lang a { padding: 3px 8px; border-radius: 999px; font-size: 13px; }
+  .lang a[aria-current] { background: rgba(255,255,255,0.1); color: var(--text); }
 
   /* Portada */
   .hero { text-align: center; padding: 64px 0 28px; }
@@ -134,6 +139,7 @@
   <div class="wrap">
     <header class="top">
       <a href="https://github.com/luisnian/HomeSync"><img src="img/icono.png" alt="">HomeSync</a>
+      <nav class="lang"><a href="./" aria-current="page">ES</a><a href="en/">EN</a></nav>
       <a href="https://github.com/luisnian/HomeSync">GitHub
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
       </a>
@@ -145,7 +151,7 @@
         <h1>Tu nube privada, en&nbsp;casa</h1>
         <p class="tagline">HomeSync sincroniza carpetas entre tus Mac, tus discos y tu NAS sin pasar por ninguna nube. Y antes de tocar nada, te enseña lo que va a hacer.</p>
         <div class="buttons">
-          <a class="btn primary" href="https://github.com/luisnian/HomeSync#instalación">
+          <a class="btn primary" href="https://github.com/luisnian/HomeSync/blob/main/README.es.md#instalación">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.33 1.9-3.45 1.99-3.5-1.09-1.59-2.78-1.81-3.38-1.83-1.44-.15-2.81.85-3.54.85-.73 0-1.86-.83-3.06-.81-1.57.02-3.02.92-3.83 2.33-1.63 2.83-.42 7.02 1.17 9.31.78 1.12 1.7 2.38 2.91 2.34 1.17-.05 1.61-.76 3.02-.76 1.41 0 1.81.76 3.05.73 1.26-.02 2.06-1.14 2.82-2.27.89-1.3 1.26-2.56 1.28-2.62-.03-.01-2.45-.94-2.47-3.72zM14.06 5.77c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.71 1.39-.6.69-1.12 1.79-.98 2.85 1.03.08 2.09-.53 2.73-1.3z"/></svg>
             Instalar en el Mac
           </a>
@@ -223,7 +229,7 @@
         <h3>HomeSync</h3>
         <p>Para macOS 14 o posterior. El servicio también funciona sin app en macOS 12.</p>
         <div class="buttons">
-          <a class="btn primary" href="https://github.com/luisnian/HomeSync#instalación">Instalar en el Mac</a>
+          <a class="btn primary" href="https://github.com/luisnian/HomeSync/blob/main/README.es.md#instalación">Instalar en el Mac</a>
           <a class="btn ghost" href="https://github.com/luisnian/HomeSync">Ver en GitHub</a>
         </div>
       </div>

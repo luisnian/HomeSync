@@ -1,54 +1,58 @@
 # HomeSync
 
-**Tu nube privada, en casa.** HomeSync sincroniza carpetas entre tus Mac, tus
-discos y tu NAS sin pasar por ninguna nube. Antes de tocar nada te enseña lo
-que va a hacer, y está pensado para que nada se pierda.
+**English** · [Español](README.es.md)
 
-**Web:** [luisnian.github.io/HomeSync](https://luisnian.github.io/HomeSync)
+**Your private cloud, at home.** HomeSync syncs folders between your Macs, your
+drives and your NAS without going through any cloud. Before it touches
+anything it shows you what it is going to do, and it is designed so that
+nothing gets lost.
 
-![HomeSync en un MacBook, gestionando las copias de un Mac mini](site/img/inicio.jpg)
+**Website:** [luisnian.github.io/HomeSync](https://luisnian.github.io/HomeSync/en/)
 
-## Qué hace
+> The app interface is currently in Spanish. An English interface is planned.
 
-- **Sincroniza en ambos sentidos** (dos carpetas espejo) **o copia en un
-  sentido** (el origen nunca se modifica).
-- **Simulación antes de activar.** Cada tarea nueva empieza en pausa y muestra
-  qué se copiará, qué ya es igual y qué se eliminará.
-- **Versiones.** Lo eliminado o sustituido se guarda durante los días que
-  elijas y se restaura con un clic.
-- **Conflictos sin pérdidas.** Si un archivo cambia en los dos lados, se
-  conservan las dos versiones y eliges después.
-- **Guarda de borrados masivos.** Si de golpe desaparecen muchos archivos (un
-  disco que se desmonta, una carpeta vaciada por error), el borrado se retiene
-  y te avisa.
-- **Volúmenes protegidos.** Discos como los de Time Machine solo pueden ser
-  origen de una copia: HomeSync nunca escribe en ellos.
-- **Copia coherente** para copias de seguridad: solo copia cuando el origen
-  lleva un rato sin cambios, y repite si cambia mientras copia.
-- **Varios Mac.** Un Mac que hace de servidor (p. ej. un Mac mini) ejecuta solo
-  el servicio y se configura desde la app de otro Mac, por SSH.
-- **En segundo plano.** El servicio sincroniza con la app cerrada y al iniciar
-  sesión; la app vive en la barra de menús y solo avisa cuando hace falta.
-- **Resistente a cortes.** Un diario de operaciones completa o deshace al
-  arrancar lo que quedó a medias.
-- **Discos externos y NAS (SMB).** Si un volumen no está, espera y reintenta.
-- **Sin nube.** Sin cuentas ni servidores externos: tus datos no salen de tu red.
+![HomeSync on a MacBook, managing the backups of a Mac mini](site/img/inicio.jpg)
+
+## What it does
+
+- **Two-way sync** (two mirrored folders) **or one-way copy** (the source is
+  never modified).
+- **Dry run before enabling.** Every new task starts paused and shows what
+  will be copied, what is already equal and what will be deleted.
+- **Versions.** Deleted or replaced files are kept for as many days as you
+  choose and restored in one click.
+- **Lossless conflicts.** If a file changes on both sides, both versions are
+  kept and you choose later.
+- **Mass-deletion guard.** If many files disappear at once (an unmounted drive,
+  a folder emptied by mistake), the deletion is held and you are notified.
+- **Protected volumes.** Drives such as Time Machine disks can only be the
+  source of a copy: HomeSync never writes to them.
+- **Consistent copy** for backups: it only copies once the source has been
+  calm for a while, and repeats if it changes while copying.
+- **Several Macs.** A Mac acting as a server (e.g. a Mac mini) runs only the
+  service and is set up from the app on another Mac, over SSH.
+- **In the background.** The service syncs with the app closed and at login;
+  the app lives in the menu bar and only notifies you when needed.
+- **Crash-safe.** An operation journal completes or undoes, at startup,
+  anything left half done.
+- **External drives and NAS (SMB).** If a volume is missing, it waits and retries.
+- **No cloud.** No accounts or external servers: your data never leaves your network.
 
 | | |
 |---|---|
-| ![Detalle de una sincronización](site/img/tarea.jpg) | ![Asistente para crear una sincronización](site/img/asistente.jpg) |
+| ![Sync detail](site/img/tarea.jpg) | ![Assistant to create a sync](site/img/asistente.jpg) |
 
-## Requisitos
+## Requirements
 
-- **App:** macOS 14 o posterior (el aspecto Liquid Glass, en macOS 26).
-- **Servicio sin app** (Mac servidor): macOS 12 o posterior, Intel o Apple Silicon.
-- **Para compilar:** Xcode o las Command Line Tools (Swift 5.9 o posterior) y
-  [Rust](https://rustup.rs) 1.89 o posterior.
+- **App:** macOS 14 or later (Liquid Glass look on macOS 26).
+- **Service without the app** (server Mac): macOS 12 or later, Intel or Apple Silicon.
+- **To build:** Xcode or the Command Line Tools (Swift 5.9 or later) and
+  [Rust](https://rustup.rs) 1.89 or later.
 
-## Instalación
+## Installation
 
-Todavía no hay una versión descargable firmada por Apple: la app se compila
-desde el código. En el Mac:
+There is no Apple-notarized download yet: the app is built from source. On
+your Mac:
 
 ```bash
 git clone https://github.com/luisnian/HomeSync.git
@@ -56,122 +60,119 @@ cd HomeSync
 ./scripts/build-app.sh --install
 ```
 
-El script compila el motor y la app, la prueba contra un servicio real en
-carpetas temporales, la firma (con tu certificado «Apple Development» si lo
-tienes; si no, ad hoc) y la instala en `/Applications`. Detalles en
-[docs/operations/app.md](docs/operations/app.md).
+The script builds the engine and the app, tests the app against a real
+service in temporary folders, signs it (with your "Apple Development"
+certificate if you have one, ad hoc otherwise) and installs it in
+`/Applications`. Details (in Spanish): [docs/operations/app.md](docs/operations/app.md).
 
-Al abrirla, activa **Ajustes › Segundo plano** para que sincronice con la app
-cerrada (macOS pedirá aprobarlo en Ítems de inicio).
+Once open, turn on **Ajustes › Segundo plano** (Settings › Background) so it
+syncs with the app closed (macOS asks you to approve it in Login Items).
 
-### Un Mac servidor sin app
+### A server Mac without the app
 
-Para un Mac mini u otro Mac que solo hace de servidor:
-[docs/operations/mac-mini.md](docs/operations/mac-mini.md). En resumen:
-`./scripts/build-mini.sh`, copiar el paquete al servidor, ejecutar
-`install.sh` allí y añadir el equipo en **Ajustes › Equipos** de la app.
+For a Mac mini or another Mac that only acts as a server, see
+[docs/operations/mac-mini.md](docs/operations/mac-mini.md). In short: run
+`./scripts/build-mini.sh`, copy the package to the server, run `install.sh`
+there and add the computer in **Ajustes › Equipos** (Settings › Computers).
 
-## Cómo se usa
+## How to use it
 
-1. **Nueva sincronización:** nombre, carpeta de origen, carpeta de destino,
-   dirección y protección (qué hacer con lo eliminado, exclusiones, copia
-   coherente).
-2. **Revisa la simulación.** La tarea está en pausa: no se ha copiado nada.
-3. **Actívala.** Desde ese momento vigila los cambios (FSEvents) y repasa todo
-   cada pocos minutos (para lo que cambia directamente en un NAS).
+1. **New sync:** name, source folder, destination folder, direction and
+   protection (what to do with deleted files, exclusions, consistent copy).
+2. **Review the dry run.** The task is paused: nothing has been copied.
+3. **Enable it.** From then on it watches for changes (FSEvents) and checks
+   everything every few minutes (for changes made directly on a NAS).
 
-Los conflictos, las versiones y el historial de cada tarea están en su
-detalle; los avisos llegan como notificaciones de macOS.
+Conflicts, versions and history are in each task's detail view; notifications
+arrive as macOS notifications.
 
-### Desde la terminal
+### From the terminal
 
-La app incluye la CLI (`HomeSync.app/Contents/MacOS/homesync-cli`), que habla
-con el mismo servicio:
+The app includes the CLI (`HomeSync.app/Contents/MacOS/homesync-cli`), which
+talks to the same service:
 
 ```bash
-homesync task add --name Fotos --a ~/Fotos --b /Volumes/NAS/Fotos --label-a MacBook --label-b NAS
-homesync plan Fotos            # simulación: no escribe nada
-homesync resume Fotos          # activar
-homesync history Fotos
-homesync versions Fotos
-homesync conflicts Fotos
+homesync task add --name Photos --a ~/Photos --b /Volumes/NAS/Photos --label-a MacBook --label-b NAS
+homesync plan Photos           # dry run: writes nothing
+homesync resume Photos         # enable
+homesync history Photos
+homesync versions Photos
+homesync conflicts Photos
 homesync protect add /Volumes/TimeMachine
-homesync rpc system.status     # cualquier método de la API local
+homesync rpc system.status     # any method of the local API
 ```
 
-Opciones de `task add`: `--mode one-way|two-way`,
+`task add` options: `--mode one-way|two-way`,
 `--delete-policy versions|keep|permanent`, `--retention-days N`,
-`--exclude PATRÓN` (repetible), `--quiet-secs N` (copia coherente),
-`--guard-percent N` y `--guard-max N` (guarda de borrados).
+`--exclude PATTERN` (repeatable), `--quiet-secs N` (consistent copy),
+`--guard-percent N` and `--guard-max N` (deletion guard).
 
-## Principios de seguridad
+## Safety principles
 
-- Nada se copia sin una simulación previa: las tareas nuevas nacen en pausa.
-- Las copias en un sentido nunca escriben en el origen (ni siquiera su
-  carpeta interna).
-- Lo que nunca se sincronizó no se toca: en la primera pasada, lo que solo
-  existe en el destino se queda como está.
-- Cada copia se escribe aparte y se coloca de forma atómica; si el archivo
-  cambió mientras tanto, no se pisa.
-- Una raíz que aparece vacía (un disco sin montar) no se interpreta como
-  «borrarlo todo».
-- Los volúmenes protegidos se comprueban al crear la tarea y antes de cada
-  ciclo.
+- Nothing is copied without a prior dry run: new tasks start paused.
+- One-way copies never write to the source (not even an internal folder).
+- What was never synced is left alone: on the first pass, anything that only
+  exists at the destination stays as it is.
+- Every copy is written aside and moved into place atomically; if the file
+  changed in the meantime, it is not overwritten.
+- A root that suddenly looks empty (an unmounted drive) is not taken as
+  "delete everything".
+- Protected volumes are checked when the task is created and before every cycle.
 
-## Arquitectura
+## Architecture
 
-Un motor en Rust y una app SwiftUI que habla con él por una API local
-JSON-RPC sobre un socket Unix ([protocolo](docs/protocol.md)). La
-reconciliación es a tres vías (estado anterior, lado A, lado B) y es una
-función pura, probada de forma exhaustiva y con pruebas de propiedades.
+A Rust engine and a SwiftUI app that talks to it through a local JSON-RPC API
+over a Unix socket ([protocol, in Spanish](docs/protocol.md)). Reconciliation
+is three-way (previous state, side A, side B) and is a pure function, tested
+exhaustively and with property-based tests.
 
 ```
 engine/
-  crates/hs-core       Tipos de dominio (rutas NFC, metadatos, tareas, rutas protegidas)
-  crates/hs-reconcile  Reconciliación a tres vías (función pura)
-  crates/hs-scan       Escaneo en paralelo, exclusiones, colisiones de nombres
-  crates/hs-fs         Copia atómica, versiones, hash BLAKE3, sin salir de la raíz
-  crates/hs-volumes    Marcadores de raíz y disponibilidad de volúmenes
-  crates/hs-store      SQLite (WAL): tareas, base, diario de operaciones, historial, avisos
-  crates/hs-exec       Alta de tareas, ciclo de sincronización, copia coherente
-  crates/hs-watch      Vigilancia de cambios (FSEvents en macOS)
-  crates/hs-service    Servicio: todas las tareas, supervisión y reintentos
-  crates/hs-ipc        API local JSON-RPC sobre socket Unix
-  bin/homesyncd        Servicio residente (agente de macOS)
+  crates/hs-core       Domain types (NFC paths, metadata, tasks, protected paths)
+  crates/hs-reconcile  Three-way reconciliation (pure function)
+  crates/hs-scan       Parallel scanning, exclusions, name collisions
+  crates/hs-fs         Atomic copy, versions, BLAKE3 hashing, never leaving the root
+  crates/hs-volumes    Root markers and volume availability
+  crates/hs-store      SQLite (WAL): tasks, base, operation journal, history, notices
+  crates/hs-exec       Task creation, sync cycle, consistent copy
+  crates/hs-watch      Change watching (FSEvents on macOS)
+  crates/hs-service    Service: all tasks, supervision and retries
+  crates/hs-ipc        Local JSON-RPC API over a Unix socket
+  bin/homesyncd        Resident service (macOS agent)
   bin/homesync         CLI
 app/
-  Sources/HomeSync     App SwiftUI (barra de menús, asistente, equipos remotos)
-  Sources/HomeSyncKit  Cliente de la API, modelos, túnel SSH
-  Sources/HomeSyncKitCheck  Pruebas de la app contra un servicio real
-scripts/               Compilar la app y el paquete del servidor, pruebas reales
-site/                  Web (GitHub Pages)
-docs/                  Protocolo, decisiones de arquitectura y operación
+  Sources/HomeSync     SwiftUI app (menu bar, assistant, remote computers)
+  Sources/HomeSyncKit  API client, models, SSH tunnel
+  Sources/HomeSyncKitCheck  App tests against a real service
+scripts/               Build the app and the server package, real-world tests
+site/                  Website (GitHub Pages)
+docs/                  Protocol, architecture decisions and operations (in Spanish)
 ```
 
-## Pruebas
+## Tests
 
 ```bash
 cd engine
-cargo test                                   # todo el motor
+cargo test                                   # the whole engine
 HOMESYNC_PROPTEST_CASES=3000 cargo test -p hs-exec --test props --release
-cd ../app && swift run -c release HomeSyncKitCheck   # app contra un servicio real
-./scripts/prueba-tunel.sh                    # conexión entre equipos (sshd propio en 127.0.0.1)
+cd ../app && swift run -c release HomeSyncKitCheck   # app against a real service
+./scripts/prueba-tunel.sh                    # remote computers (own sshd on 127.0.0.1)
 ```
 
-Todas trabajan en carpetas temporales y con su propia base de datos: no tocan
-tus carpetas ni tu configuración.
+All of them work in temporary folders with their own database: they do not
+touch your folders or your configuration.
 
-## Estado
+## Status
 
-Proyecto personal, en uso diario en un MacBook y un Mac mini con discos
-externos y recursos de red. Las fases 1 a 4 (motor, app, servicio y avisos)
-están cerradas; la 5 (varios Mac) está en prueba real.
+A personal project in daily use on a MacBook and a Mac mini with external
+drives and network shares. Phases 1 to 4 (engine, app, service and
+notifications) are done; phase 5 (several Macs) is in real-world testing.
 
-## Licencia
+## License
 
 [MIT](LICENSE) © 2026 Luis Nieto.
 
 ---
 
-HomeSync no está afiliado ni respaldado por Apple. Mac, macOS y Time Machine
-son marcas de Apple Inc.
+HomeSync is not affiliated with or endorsed by Apple. Mac, macOS and Time
+Machine are trademarks of Apple Inc.

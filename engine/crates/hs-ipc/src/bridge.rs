@@ -101,13 +101,22 @@ fn text(v: Option<&Value>) -> Value {
     v.and_then(Value::as_str).map(|s| json!(redact_paths(s))).unwrap_or(Value::Null)
 }
 
+/// Segundos desde el último ciclo (calculado aquí para no depender del reloj del panel).
+fn cycle_age(t: &Value) -> Value {
+    t.get("last_cycle_at")
+        .and_then(Value::as_str)
+        .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+        .map(|d| json!((chrono::Utc::now() - d.with_timezone(&chrono::Utc)).num_seconds().max(0)))
+        .unwrap_or(Value::Null)
+}
+
 fn task_view(t: &Value) -> Value {
     let n = |k: &str| t.get(k).cloned().unwrap_or(Value::Null);
     let len = |k: &str| t.get(k).and_then(Value::as_array).map_or(0, Vec::len);
     json!({
         "id": n("id"), "name": n("name"), "mode": n("mode"), "paused": n("paused"),
         "state": n("state"), "message": text(t.get("message")),
-        "last_cycle_at": n("last_cycle_at"), "last_counts": n("last_counts"),
+        "last_cycle_at": n("last_cycle_at"), "last_cycle_age_secs": cycle_age(t), "last_counts": n("last_counts"),
         "files": n("files"), "progress_done": n("progress_done"), "progress_total": n("progress_total"),
         "guard_deletes": n("guard_deletes"), "guard_total": n("guard_total"),
         "blocked": len("blocked"), "errors": len("errors"),
@@ -319,6 +328,7 @@ mod tests {
             assert!(!r.contains(secreto), "filtra {secreto}: {r}");
         }
         assert!(r.contains("…/a.raw"));
+        assert!(r.contains("\"last_cycle_age_secs\":") && !r.contains("\"last_cycle_age_secs\":null"), "{r}");
     }
 
     #[test]

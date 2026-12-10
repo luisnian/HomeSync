@@ -9,6 +9,7 @@ license.workspace = true
 
 [dependencies]
 serde_json.workspace = true
+chrono.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

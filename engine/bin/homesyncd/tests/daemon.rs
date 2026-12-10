@@ -390,8 +390,9 @@ fn puente_de_estado_de_solo_lectura() {
     rpc(&sock, "task.create", json!({"name": "Prueba", "a": a, "b": b, "mode": "one-way"}));
     until("el puente responde", || std::net::TcpStream::connect(&addr).is_ok());
 
+    until("la tarea sale en el puente", || http_get(&addr, "/status", Some(token)).contains("\"Prueba\""));
     let r = http_get(&addr, "/status", Some(token));
-    assert!(r.starts_with("HTTP/1.1 200") && r.contains("\"Prueba\""), "{r}");
+    assert!(r.starts_with("HTTP/1.1 200"), "{r}");
     assert!(!r.contains(a.to_str().unwrap()) && !r.contains("root_a"), "filtra rutas: {r}");
     assert!(http_get(&addr, "/status", None).starts_with("HTTP/1.1 401"));
     assert!(http_get(&addr, "/events?since=0", Some(token)).starts_with("HTTP/1.1 200"));

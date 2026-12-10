@@ -104,7 +104,7 @@ homesyncd --status-listen 192.168.1.114:8082 --status-token-file ~/Library/Appli
 - Es HTTP sin cifrar: pensado para la LAN doméstica, con datos solo de lectura.
 
 `/status` → `bridge`, `hostname`, `protocol`, `version` y `tasks` (`id`, `name`,
-`mode`, `paused`, `state`, `message`, `last_cycle_at`, `last_counts`, `files`,
+`mode`, `paused`, `state`, `message`, `last_cycle_at`, `last_cycle_age_secs`, `last_counts`, `files`,
 `progress_done`, `progress_total`, `guard_deletes`, `guard_total`, `blocked`,
 `errors`). `/events` → `last_seq` y `events` (`seq`, `ts`, `task_name`, `kind`,
 `message`, `count`).

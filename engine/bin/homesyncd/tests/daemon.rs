@@ -359,3 +359,63 @@ fn explorar_carpetas_y_protegidas() {
     );
     assert!(err.is_err());
 }
+
+fn http_get(addr: &str, target: &str, token: Option<&str>) -> String {
+    use std::io::{Read, Write};
+    let mut s = std::net::TcpStream::connect(addr).unwrap();
+    let auth = token.map(|t| format!("Authorization: Bearer {t}\r\n")).unwrap_or_default();
+    write!(s, "GET {target} HTTP/1.1\r\nHost: {addr}\r\n{auth}\r\n").unwrap();
+    let mut out = String::new();
+    s.read_to_string(&mut out).unwrap();
+    out
+}
+
+#[test]
+fn puente_de_estado_de_solo_lectura() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = tempfile::tempdir().unwrap();
+    let (a, b) = (d.path().join("Origen"), d.path().join("Destino"));
+    fs::create_dir_all(&a).unwrap();
+    fs::create_dir_all(&b).unwrap();
+    let (db, sock) = (d.path().join("hs.db"), d.path().join("hs.sock"));
+    let token = "tok-0123456789abcdef0123456789abcdef";
+    let tf = d.path().join("token");
+    fs::write(&tf, token).unwrap();
+    fs::set_permissions(&tf, fs::Permissions::from_mode(0o600)).unwrap();
+    // Puerto libre local.
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let addr = format!("127.0.0.1:{port}");
+    let _d = Daemon(start_with(&db, &sock, &["--status-listen", &addr, "--status-token-file", tf.to_str().unwrap()]));
+    until("el servicio responde", || hs_ipc::call(&sock, "system.status", json!({})).is_ok());
+    rpc(&sock, "task.create", json!({"name": "Prueba", "a": a, "b": b, "mode": "one-way"}));
+    until("el puente responde", || std::net::TcpStream::connect(&addr).is_ok());
+
+    let r = http_get(&addr, "/status", Some(token));
+    assert!(r.starts_with("HTTP/1.1 200") && r.contains("\"Prueba\""), "{r}");
+    assert!(!r.contains(a.to_str().unwrap()) && !r.contains("root_a"), "filtra rutas: {r}");
+    assert!(http_get(&addr, "/status", None).starts_with("HTTP/1.1 401"));
+    assert!(http_get(&addr, "/events?since=0", Some(token)).starts_with("HTTP/1.1 200"));
+    // El puente no ofrece nada de gestión.
+    assert!(http_get(&addr, "/task.list", Some(token)).starts_with("HTTP/1.1 404"));
+}
+
+#[test]
+fn puente_rechaza_configuracion_insegura() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = tempfile::tempdir().unwrap();
+    let tf = d.path().join("token");
+    fs::write(&tf, "tok-0123456789abcdef0123456789abcdef").unwrap();
+    fs::set_permissions(&tf, fs::Permissions::from_mode(0o600)).unwrap();
+    let run = |listen: &str, token: Option<&Path>| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_homesyncd"));
+        c.args(["--status-listen", listen]).arg("--db").arg(d.path().join("x.db")).arg("--socket").arg(d.path().join("x.sock"));
+        if let Some(t) = token {
+            c.arg("--status-token-file").arg(t);
+        }
+        c.stdout(Stdio::null()).stderr(Stdio::null()).status().unwrap().success()
+    };
+    assert!(!run("0.0.0.0:8082", Some(&tf)), "0.0.0.0 debe rechazarse");
+    assert!(!run("127.0.0.1:8082", None), "sin token debe rechazarse");
+    fs::set_permissions(&tf, fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(!run("127.0.0.1:8082", Some(&tf)), "token legible por otros debe rechazarse");
+}

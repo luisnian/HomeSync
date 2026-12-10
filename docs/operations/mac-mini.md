@@ -60,3 +60,17 @@ usuario. La app genera su propia clave SSH y muestra la orden para
 autorizarla (`./install.sh --autorizar 'ssh-ed25519 …'`). Esa clave solo
 puede reenviar la conexión con el servicio: no abre una terminal ni ejecuta
 órdenes (`scripts/prueba-tunel.sh` lo comprueba).
+
+## Estado para un panel de la red (opcional)
+
+Para verlo desde HomeDock u otro panel, `homesyncd` puede ofrecer un puente de
+solo lectura (ver `docs/protocol.md`). Se crea el token una vez y se añaden
+las opciones al agente:
+
+```bash
+H="$HOME/Library/Application Support/HomeSync"
+openssl rand -hex 32 > "$H/status.token" && chmod 600 "$H/status.token"
+# opciones de homesyncd: --status-listen IP-DEL-MAC-MINI:8082 --status-token-file "$H/status.token"
+```
+
+Sin esas opciones el puente no existe.

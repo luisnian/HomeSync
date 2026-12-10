@@ -4,6 +4,8 @@
 //! 0600 dentro de la carpeta de la aplicación: solo el usuario puede usarlo.
 //! El mismo protocolo servirá en Windows sobre una named pipe.
 
+pub mod bridge;
+
 use serde_json::{json, Value};
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};

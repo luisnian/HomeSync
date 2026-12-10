@@ -79,3 +79,32 @@ leer archivos para compararlos, se leen 8 a la vez.
 La app se conecta a un `homesyncd` de otro Mac (p. ej. el Mac mini) a través
 de un túnel SSH que reenvía un socket local al socket remoto. El protocolo es
 el mismo; las rutas que devuelven `fs.*` y `task.*` son las del equipo remoto.
+
+## Puente de estado de solo lectura (opcional)
+
+Para que un panel de la red local (p. ej. HomeDock) vea el estado sin acceso
+al socket. Apagado por defecto; se activa con dos opciones de `homesyncd`:
+
+```
+homesyncd --status-listen 192.168.1.114:8082 --status-token-file ~/Library/Application\ Support/HomeSync/status.token
+```
+
+(o `HOMESYNC_STATUS_LISTEN` y `HOMESYNC_STATUS_TOKEN_FILE`).
+
+- Solo IPv4 privada con puerto; `0.0.0.0` se rechaza al arrancar.
+- El token vive en un fichero con permisos 0600 y al menos 32 caracteres
+  visibles. Se envía como `Authorization: Bearer <token>`.
+- Solo `GET /status` y `GET /events?since=N&limit=N` (máx. 200). Cualquier otra
+  ruta, 404; otro método, 405. `Host` debe ser exactamente `IP:puerto`.
+- Solo consulta `system.status`, `system.config` y `events.since`: no reenvía
+  el RPC, así que no puede crear, pausar, sincronizar ni confirmar nada.
+- Sin rutas: no salen `root_a`, `root_b`, `home`, `exe` ni las rutas protegidas,
+  y en los textos cada ruta absoluta se reduce a `…/último-componente`. De
+  `blocked` y `errors` solo sale el recuento.
+- Es HTTP sin cifrar: pensado para la LAN doméstica, con datos solo de lectura.
+
+`/status` → `bridge`, `hostname`, `protocol`, `version` y `tasks` (`id`, `name`,
+`mode`, `paused`, `state`, `message`, `last_cycle_at`, `last_counts`, `files`,
+`progress_done`, `progress_total`, `guard_deletes`, `guard_total`, `blocked`,
+`errors`). `/events` → `last_seq` y `events` (`seq`, `ts`, `task_name`, `kind`,
+`message`, `count`).

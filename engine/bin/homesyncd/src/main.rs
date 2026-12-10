@@ -35,6 +35,14 @@ struct Args {
     /// cuando se usa la base de datos de la aplicación; con --db, ninguno.
     #[arg(long)]
     log: Option<PathBuf>,
+    /// Puente de estado de solo lectura para un panel de la red local, p. ej.
+    /// 192.168.1.114:8082 (IPv4 privada; nunca 0.0.0.0). Apagado por defecto.
+    /// Requiere --status-token-file.
+    #[arg(long, env = "HOMESYNC_STATUS_LISTEN")]
+    status_listen: Option<String>,
+    /// Fichero (permisos 0600) con el token del puente de estado.
+    #[arg(long, env = "HOMESYNC_STATUS_TOKEN_FILE")]
+    status_token_file: Option<PathBuf>,
 }
 
 fn main() -> Result<()> {
@@ -88,7 +96,14 @@ fn main() -> Result<()> {
         });
     }
     let handler = make_handler(db, service.status(), handle, stall, ExeInfo::current());
-    hs_ipc::serve(listener, handler);
+    hs_ipc::serve(listener, handler.clone());
+    if let Some(listen) = &a.status_listen {
+        let addr = hs_ipc::bridge::parse_listen(listen).map_err(anyhow::Error::msg).context("--status-listen")?;
+        let file = a.status_token_file.as_ref().context("--status-listen necesita --status-token-file")?;
+        let token = hs_ipc::bridge::read_token(file).map_err(anyhow::Error::msg).context("--status-token-file")?;
+        let (bound, _) = hs_ipc::bridge::serve(addr, token, handler).with_context(|| format!("abriendo el puente en {addr}"))?;
+        log(&format!("puente de estado (solo lectura) en {bound}"));
+    }
     log(&format!("servicio en marcha (versión {}); API en {}", env!("CARGO_PKG_VERSION"), socket.display()));
 
     let r = service.run(&mut |n| match n {

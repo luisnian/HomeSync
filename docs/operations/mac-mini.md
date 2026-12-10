@@ -64,13 +64,14 @@ puede reenviar la conexión con el servicio: no abre una terminal ni ejecuta
 ## Estado para un panel de la red (opcional)
 
 Para verlo desde HomeDock u otro panel, `homesyncd` puede ofrecer un puente de
-solo lectura (ver `docs/protocol.md`). Se crea el token una vez y se añaden
-las opciones al agente:
+solo lectura (ver `docs/protocol.md`). Se activa al instalar, con la IP del
+Mac mini (nunca `0.0.0.0`):
 
 ```bash
-H="$HOME/Library/Application Support/HomeSync"
-openssl rand -hex 32 > "$H/status.token" && chmod 600 "$H/status.token"
-# opciones de homesyncd: --status-listen IP-DEL-MAC-MINI:8082 --status-token-file "$H/status.token"
+ESTADO="192.168.1.114:8082" ./install.sh
 ```
 
-Sin esas opciones el puente no existe.
+`install.sh` crea el token (`~/Library/Application Support/HomeSync/status.token`,
+permisos 600) y añade las opciones al agente; se conservan al actualizar.
+Para ver el token y copiarlo al panel: `cat "$HOME/Library/Application Support/HomeSync/status.token"`.
+Para quitarlo: `ESTADO=no ./install.sh`. Sin `ESTADO` el puente no existe.

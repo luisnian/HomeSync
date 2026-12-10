@@ -7,6 +7,10 @@
 #   ./install.sh --autorizar 'CLAVE'     además autoriza la clave de la app del otro Mac
 #   PROTEGER="/Volumes/TM:/Volumes/Copias" ./install.sh
 #                                        además protege esos volúmenes (se suman a los ya protegidos)
+#   ESTADO="192.168.1.114:8082" ./install.sh
+#                                        además activa el puente de estado de solo lectura para un
+#                                        panel de la red (p. ej. HomeDock); crea el token si no existe.
+#                                        Se conserva entre instalaciones. ESTADO=no lo desactiva.
 #
 # Qué hace (y nada más):
 #   - copia homesyncd y homesync a ~/Library/Application Support/HomeSync/bin
@@ -27,6 +31,10 @@ LOG="$HOME/Library/Logs/HomeSync/homesyncd.log"
 # Volúmenes que solo pueden ser origen de una copia, separados por «:». Los ya
 # protegidos se conservan entre instalaciones.
 PROTEGER="${PROTEGER:-}"
+# Puente de estado de solo lectura (opcional): IP:puerto de la red local, o «no» para quitarlo.
+ESTADO="${ESTADO:-}"
+STATUS_LISTEN_FILE="$SUPPORT/status.listen"
+STATUS_TOKEN_FILE="$SUPPORT/status.token"
 
 KEY=""
 while [ $# -gt 0 ]; do
@@ -88,6 +96,29 @@ done
 IFS="$OLDIFS"
 "$BIN/homesync" protect list | sed 's/^/    /'
 
+STATUS_ARGS=""
+if [ "$ESTADO" = "no" ]; then
+    rm -f "$STATUS_LISTEN_FILE"
+    echo "    puente de estado desactivado"
+elif [ -n "$ESTADO" ]; then
+    case "$ESTADO" in
+        0.0.0.0:*|*[!0-9.:]*|"") echo "ESTADO debe ser IP:puerto de la red local (nunca 0.0.0.0)" >&2; exit 1 ;;
+    esac
+    echo "$ESTADO" > "$STATUS_LISTEN_FILE"
+fi
+if [ -f "$STATUS_LISTEN_FILE" ]; then
+    if [ ! -s "$STATUS_TOKEN_FILE" ]; then
+        (umask 077; openssl rand -hex 32 > "$STATUS_TOKEN_FILE")
+        echo "    token del puente creado en $STATUS_TOKEN_FILE"
+    fi
+    chmod 600 "$STATUS_TOKEN_FILE"
+    STATUS_ARGS="        <string>--status-listen</string>
+        <string>$(cat "$STATUS_LISTEN_FILE")</string>
+        <string>--status-token-file</string>
+        <string>${STATUS_TOKEN_FILE}</string>"
+    echo "    puente de estado (solo lectura) en $(cat "$STATUS_LISTEN_FILE")"
+fi
+
 cat > "$PLIST" <<PLISTEOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -98,6 +129,7 @@ cat > "$PLIST" <<PLISTEOF
     <key>ProgramArguments</key>
     <array>
         <string>${BIN}/homesyncd</string>
+${STATUS_ARGS}
     </array>
     <key>RunAtLoad</key>
     <true/>
